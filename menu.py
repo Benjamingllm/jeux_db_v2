@@ -7,7 +7,7 @@ from utils import format_names
 from models import InventoryView
 
 
-def open_menu(team,player):
+def open_inv_menu(team,player):
     character = team[get_valid_choice(format_names(team))]
     views = [      
         InventoryView("Inventaire du joueur", player,character),

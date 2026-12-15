@@ -75,10 +75,12 @@ class Character(Mob):
 
 
 class Player:
-    def __init__(self,score,name,inventory):
+    def __init__(self,score,name,password,inventory):
         self.score = score
         self.name = name
         self.inventory = inventory
+        self.password = password
+        self.game = None
 
     def add_item(self,item):
         self.inventory.append(item)
@@ -134,6 +136,9 @@ class Item:
     def __eq__(self, value):
         return isinstance(value, Item) and  self.name == value.name
 
+    @classmethod
+    def create_from_dict(cls,data):
+        return cls(data["name"],data["type"],data["rarity"],data["atk"],data["defense"])
 
 class  InventoryView:
     def __init__(self, title,owner,target):

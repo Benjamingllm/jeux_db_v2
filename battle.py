@@ -5,13 +5,13 @@ from utils import wait
 from models import  Monster, Attack, Dead,Drop,Item
 import random
 from config import ROUND_TIME_GAP
-from menu import open_menu
+from menu import open_inv_menu
 
 
 def game_loop(team,monsters,items,player):
     
 
-    hotkeys = {"m": lambda: open_menu(team,player)}
+    hotkeys = {"m": lambda: open_inv_menu(team,player)}
     while is_team_alive(team):
         monster = pick_new_monster(monsters)
         while not monster.is_dead() and is_team_alive(team) :

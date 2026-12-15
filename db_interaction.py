@@ -32,3 +32,32 @@ def get_top_scores(db):
     ]
     return list(db["scores"].aggregate(filters))
 
+def get_user_password(db,pseudo):
+    user = db["users"].find_one({"pseudo": pseudo})
+    return user["password"]
+
+def get_user_from_db(db,pseudo):
+    return db["users"].find_one({"pseudo": pseudo})
+
+
+def get_player(db,pseudo):
+    user = get_user_from_db(db, pseudo)
+    if user:
+        return {
+            "pseudo": user["pseudo"],
+            "password": user["password"],
+            "score": user.get("score", 0),
+            "inventory": user.get("inventory", [])
+        }
+    return None
+
+def save_player(player, db):
+    db["users"].update_one(
+        {"pseudo": player.name},
+        {"$set": {
+            "score": player.score,
+            "inventory":  [vars(item).copy() for item in player.inventory],
+            "password": player.password
+        }},
+        upsert=True
+    )

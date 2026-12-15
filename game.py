@@ -1,6 +1,6 @@
 
 
-from db_interaction import get_database_items,save_score  # noqa: I001
+from db_interaction import get_database_items,save_score ,save_player # noqa: I001
 from display import format_character_info,display_leaderboard,clear_screen
 from battle import game_loop
 from models import Character,Player
@@ -13,15 +13,14 @@ from db_interaction import get_top_scores
 
 
 
-def play(db):
-    pseudo = ask_pseudo()
+def play(db,player):
     characters = get_database_items(db,CHARACTER_COLLECTION)
     team = create_team(characters)
     monsters = get_database_items(db,MONSTER_COLLECTION)
     items = organized_items(db)
-    player = Player(0,pseudo,[])
     game_loop(team,monsters,items,player)
-    save_score(player.score,pseudo,db)
+    save_score(player.score,player.name,db)
+    save_player(player,db)
     menu_input()
     clear_screen()
 
