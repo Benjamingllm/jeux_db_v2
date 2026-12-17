@@ -1,6 +1,6 @@
 
 
-from db_interaction import get_database_items,save_score ,save_player # noqa: I001
+from db_interaction import get_database_items,save_score  # noqa: I001
 from display import format_character_info,display_leaderboard,clear_screen
 from battle import game_loop
 from models import Character, Game,Player
@@ -19,7 +19,6 @@ def play(db,player,game):
     game_loop(game,items,monsters,db)
     save_score(game.score,player.name,db)
     player.inventory = []
-    save_player(player, db)
     menu_input()
     clear_screen()
 
