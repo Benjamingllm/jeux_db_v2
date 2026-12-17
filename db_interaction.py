@@ -47,7 +47,6 @@ def get_player(db,pseudo):
             "pseudo": user["pseudo"],
             "password": user["password"],
             "score": user.get("score", 0),
-            "inventory": user.get("inventory", [])
         }
     return None
 
@@ -55,9 +54,28 @@ def save_player(player, db):
     db["users"].update_one(
         {"pseudo": player.name},
         {"$set": {
-            "score": player.score,
-            "inventory":  [vars(item).copy() for item in player.inventory],
             "password": player.password
+            
         }},
         upsert=True
     )
+
+def save_game_state(player,game, db):
+    
+    game_state = {
+        "player": player.name,
+        "score": game.score,
+        "inventory": [vars(item).copy() for item in player.inventory],
+        "enemy": vars(game.enemy).copy(),
+        "team": [character.to_dict() for character in game.team]
+
+    }
+    db["game_state"].insert_one(game_state)
+
+
+def load_player_games(db, pseudo):
+    return list(db["game_state"].find({"player": pseudo}))
+
+
+def load_game_state(db, game_id):
+    return db["game_state"].find_one({"_id": game_id}, {"_id": 0})

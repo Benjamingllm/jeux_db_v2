@@ -3,7 +3,7 @@
 from db_interaction import get_database_items,save_score ,save_player # noqa: I001
 from display import format_character_info,display_leaderboard,clear_screen
 from battle import game_loop
-from models import Character,Player
+from models import Character, Game,Player
 from config import CHARACTER_COLLECTION,MONSTER_COLLECTION,ITEM_COLLECTION
 from inputs import get_valid_choice, ask_pseudo,menu_input
 from config import TEAM_LENGTH
@@ -13,14 +13,13 @@ from db_interaction import get_top_scores
 
 
 
-def play(db,player):
-    characters = get_database_items(db,CHARACTER_COLLECTION)
-    team = create_team(characters)
+def play(db,player,game):
     monsters = get_database_items(db,MONSTER_COLLECTION)
     items = organized_items(db)
-    game_loop(team,monsters,items,player)
-    save_score(player.score,player.name,db)
-    save_player(player,db)
+    game_loop(game,items,monsters,db)
+    save_score(game.score,player.name,db)
+    player.inventory = []
+    save_player(player, db)
     menu_input()
     clear_screen()
 
@@ -38,7 +37,10 @@ def organized_items(db):
 
 
 
-
+def create_new_game(player,characters):
+    team = create_team(characters)
+    game = Game(player,team,0)
+    return game
 
 
 def create_team(characters):

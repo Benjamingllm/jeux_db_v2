@@ -1,12 +1,2 @@
-TODO save game 
-    delocaliser le menu a l'appui ça ouvre le menu principal
-        ajouter l'option inventaire sauvegarder et quitter 
-        sur m ouvrir menu principal
-    
-        sauvegarde : sauvegarde le player (sa team ses points les stat du tour son inventaire)
-        ajouter a player : la team, l'enemi 
-        charger : demander pseudo 
-            si il existe: afficher les parties
-            charger la partie selectionnée
-
-    
+TODO
+gerer le chargement des inventaires des personnages

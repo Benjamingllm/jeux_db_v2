@@ -3,7 +3,7 @@ from blessed import Terminal
 import time
 
 from db_interaction import get_player, get_user_password, get_user_from_db
-from models import Item, Player
+from models import Character, Game, Item, Player
 
 term = Terminal()
 def wait(seconds,hotkey):
@@ -71,20 +71,27 @@ def login(db,pseudo):
 
 def register(db,pseudo):
     password = ask_valid_password()
-    player = create_player(0,pseudo,password,[])
+    player = create_player(pseudo,password,[])
     return player
 
-def create_player(score,pseudo,password,inventory):
-    player = Player(score,pseudo,password,inventory)
+def create_player(pseudo,password,inventory):
+    player = Player(pseudo,password,inventory)
     return player
 
 def load_plauyer(db,pseudo):
     player_data = get_player(db,pseudo)
-    #transformer les données de l'inventaire en items si nécessaire
-    inventory = []
-    for item_data in player_data['inventory']:
-        item = Item.create_from_dict(item_data)
-        inventory.append(item)
 
-    player = Player(player_data['score'], player_data['pseudo'], player_data['password'], inventory)
+    
+    player = Player(player_data['pseudo'], player_data['password'])
     return player
+
+
+def create_game_from_data(game_data,player):
+    team = [Character.create_from_dict(character) for character in game_data["team"]]
+    for id,char in enumerate(team) :
+        char.inventory = [Item.create_from_dict(item) for item in game_data["team"][id]["inventory"]]
+    game = Game(player, team, game_data["score"])
+    game.enemy = Character.create_from_dict(game_data["enemy"])
+    game.inventory = [Item.create_from_dict(item) for item in game_data["inventory"]]
+    return game
+

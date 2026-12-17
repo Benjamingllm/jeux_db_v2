@@ -12,7 +12,7 @@ console = Console()
 def format_character_info(characters):
     formated_characters = []
     for character in characters:
-        string = f"nom : {character["nom"] }, pv : {character["pv"]}, attaque {character["attaque"]}, defense : {character["defense"]}"
+        string = f"nom : {character["name"] }, pv : {character["hp"]}, attaque {character["atk"]}, defense : {character["defense"]}"
         formated_characters.append(string)
     return formated_characters
 

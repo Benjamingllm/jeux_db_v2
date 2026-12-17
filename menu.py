@@ -1,11 +1,11 @@
+from db_interaction import load_game_state, load_player_games
 from inputs import get_valid_choice
 from display import build_menu_panel, build_inventory_screen
 from questo import select as qselect
 from inputs import run_menu
 from yakh.key import Keys
-from utils import format_names
+from utils import format_names,create_game_from_data
 from models import InventoryView
-
 
 def open_inv_menu(team,player):
     character = team[get_valid_choice(format_names(team))]
@@ -15,10 +15,19 @@ def open_inv_menu(team,player):
     ]
     InventoryMenu(views, character).run()
 
-
-
-
-
+def load_games_menu(db,player):
+    #games = charger les parties du joueur
+    games = load_player_games(db,player.name)
+    #met en forme les parties pour l'affichage
+    options = [ str(game["_id"]) for game in games]
+    print(options)
+    #recupere un choix valide de partie
+    choice = get_valid_choice(options)
+    #charger la partie selectionnée
+    game_data = load_game_state(db, games[choice]["_id"])
+    return create_game_from_data(game_data,player)
+    
+    
 
 class InventoryMenu:
     def __init__(self, views,character):
