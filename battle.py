@@ -1,24 +1,34 @@
 
 
+from db_interaction import get_database_items, save_game_state
 from display import  display_fight_info# noqa: I001
+from inputs import get_valid_choice
 from utils import wait
 from models import  Monster, Attack, Dead,Drop,Item
 import random
 from config import ROUND_TIME_GAP
-from menu import open_menu
+from menu import open_inv_menu
 
 
-def game_loop(team,monsters,items,player):
-    
+def game_loop(game,items,monsters,db):
+    team = game.team
+    player = game.player
+    score = game.score
+    GAME_MENU_OPTIONS = [
+        ("Inventaire", lambda: open_inv_menu(team, player)),
+        ("Continuer", lambda: None),
+        ("Sauvegarder", lambda: save_game_state(player, game, db)),
+    ]
+    options = [texte for texte, _ in GAME_MENU_OPTIONS]
 
-    hotkeys = {"m": lambda: open_menu(team,player)}
+    hotkeys = {"m": lambda: GAME_MENU_OPTIONS[get_valid_choice(options)][1]() }
     while is_team_alive(team):
-        monster = pick_new_monster(monsters)
-        while not monster.is_dead() and is_team_alive(team) :
-            events = monster_attack(team,monster)
-            events += team_attack(team,monster,items,player)
-            player.score+=1
-            display_fight_info(alive_team(team),monster,events,is_team_alive(team),player.score)
+        game.enemy = pick_new_monster(monsters)
+        while not game.enemy.is_dead() and is_team_alive(team) :
+            events = monster_attack(team,game.enemy)
+            events += team_attack(team,game.enemy,items,player)
+            game.score+=1
+            display_fight_info(alive_team(team),game.enemy,events,is_team_alive(team),game.score)
             wait(ROUND_TIME_GAP,hotkeys)
 
 

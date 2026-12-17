@@ -1,6 +1,8 @@
 
-from config import RARITY_WEIGHTS_BY_LEVEL
+from django import db
 
+from config import RARITY_WEIGHTS_BY_LEVEL
+from db_interaction import load_player_games
 class Mob:
     def __init__(self,name,hp,base_atk,defense):
         self.name = name
@@ -23,7 +25,8 @@ class Mob:
 
     @classmethod
     def create_from_dict(cls,data,**extra):
-        return cls(data["nom"],data["pv"],data["attaque"], data["defense"],**extra)
+        print(data)
+        return cls(data["name"],data["hp"],data["atk"], data["defense"],**extra)
 
     def __str__(self):
         return f"{self.name} : {self.hp} pv"
@@ -60,7 +63,10 @@ class Character(Mob):
         self.defense += item.defense
         self.inventory.append(item)
 
-
+    def to_dict(self):
+        data = vars(self).copy()
+        data["inventory"] = [item.to_dict() for item in data["inventory"]]
+        return data
 
     def remove_item(self,item):
         self.defense -= item.defense
@@ -75,10 +81,11 @@ class Character(Mob):
 
 
 class Player:
-    def __init__(self,score,name,inventory):
-        self.score = score
+    def __init__(self,name,password):
         self.name = name
-        self.inventory = inventory
+        self.password = password
+        self.inventory = []
+        self.games =[]
 
     def add_item(self,item):
         self.inventory.append(item)
@@ -131,9 +138,15 @@ class Item:
         self.defense = defense
         self.type = type
 
+    def to_dict(self):
+        return vars(self).copy()
+    
     def __eq__(self, value):
         return isinstance(value, Item) and  self.name == value.name
 
+    @classmethod
+    def create_from_dict(cls,data):
+        return cls(data["name"],data["type"],data["rarity"],data["atk"],data["defense"])
 
 class  InventoryView:
     def __init__(self, title,owner,target):
@@ -171,6 +184,15 @@ class  InventoryView:
         for item in target.inventory:
             if wanted_item.type == item.type:
                 return item
+
+#classe game qui contient les informations sur l'état du jeu, le joueur, l'équipe et les monstres
+class Game:
+    def __init__(self,player,team,score= 0):
+        self.player = player
+        self.team = team
+        self.enemy = None
+        self.score = score
+
 
 """i1 = Item("1","armure","legendaire",10,10)
 i2 = Item("2","armure","legendaire",10,10)

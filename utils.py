@@ -2,6 +2,8 @@
 from blessed import Terminal
 import time
 
+from db_interaction import get_player, get_user_password, get_user_from_db
+from models import Character, Game, Item, Player
 
 term = Terminal()
 def wait(seconds,hotkey):
@@ -24,3 +26,72 @@ def clear_screen():
 
 def format_names(objects):
     return [object.name for object in objects] or ["(vide)"]
+
+def does_user_exist(db,pseudo):
+    return get_user_from_db(db,pseudo) is not None
+
+
+
+def ask_right_password(db,pseudo):
+    for i in range(3):
+        password = input("Entrez votre mot de passe : ")
+        if right_password(db,pseudo,password):
+            return True
+        else:
+            print("Mot de passe incorrect. Veuillez réessayer.")
+    return False
+
+def right_password(db,pseudo,password):
+    right_password = get_user_password(db,pseudo)
+    return password == right_password
+
+def ask_valid_password():
+
+    while True:
+        password = input("Entrez un mot de passe : ")
+        if is_valid_password(password):
+            return password
+        else:
+            print("Mot de passe trop court. Veuillez réessayer.")
+
+
+def is_valid_password(password):
+    validator = [
+        lambda x: len(x) >= 6
+        
+    ]
+    return all(v(password) for v in validator)
+
+def login(db,pseudo):
+        if ask_right_password(db,pseudo):
+            player = load_plauyer(db,pseudo)
+            return player
+        else:
+            print("Nombre de tentative épuisé. Veuillez réessayer plus tard.")
+
+def register(db,pseudo):
+    password = ask_valid_password()
+    player = create_player(pseudo,password,[])
+    return player
+
+def create_player(pseudo,password,inventory):
+    player = Player(pseudo,password,inventory)
+    return player
+
+def load_plauyer(db,pseudo):
+    player_data = get_player(db,pseudo)
+
+    
+    player = Player(player_data['pseudo'], player_data['password'])
+    return player
+
+
+def create_game_from_data(game_data,player):
+    team = [Character.create_from_dict(character) for character in game_data["team"]]
+    for id,char in enumerate(team) :
+        char.inventory = [Item.create_from_dict(item) for item in game_data["team"][id]["inventory"]]
+    game = Game(player, team, game_data["score"])
+    game.enemy = Character.create_from_dict(game_data["enemy"])
+    game.inventory = [Item.create_from_dict(item) for item in game_data["inventory"]]
+    return game
+
