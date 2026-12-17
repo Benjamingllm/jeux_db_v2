@@ -50,15 +50,7 @@ def get_player(db,pseudo):
         }
     return None
 
-def save_player(player, db):
-    db["users"].update_one(
-        {"pseudo": player.name},
-        {"$set": {
-            "password": player.password
-            
-        }},
-        upsert=True
-    )
+
 
 def save_game_state(player,game, db):
     

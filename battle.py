@@ -19,19 +19,38 @@ def game_loop(game,items,monsters,db):
         ("Continuer", lambda: None),
         ("Sauvegarder", lambda: save_game_state(player, game, db)),
     ]
+    alive_monsters = []
     options = [texte for texte, _ in GAME_MENU_OPTIONS]
-
     hotkeys = {"m": lambda: GAME_MENU_OPTIONS[get_valid_choice(options)][1]() }
     while is_team_alive(team):
-        game.enemy = pick_new_monster(monsters)
+        alive_monsters.append(pick_new_monster(monsters))
+        game.enemy = get_monster_choice(alive_monsters)
+
         while not game.enemy.is_dead() and is_team_alive(team) :
+           
             events = monster_attack(team,game.enemy)
             events += team_attack(team,game.enemy,items,player)
             game.score+=1
             display_fight_info(alive_team(team),game.enemy,events,is_team_alive(team),game.score)
             wait(ROUND_TIME_GAP,hotkeys)
+            if can_monster_spawn(alive_monsters,game.score):
+                alive_monsters.append(pick_new_monster(monsters))
+                game.enemy = get_monster_choice(alive_monsters)
+        alive_monsters.remove(game.enemy)
 
 
+def get_monster_choice(alive_monsters):
+    names = [monster.name for monster in alive_monsters]
+    choice = get_valid_choice(names)
+    return alive_monsters[choice]
+
+
+def can_monster_spawn(alive,score):
+    if score%3 == 0:
+        return True
+    if len(alive) > 3:
+        return True
+    return False
 
 def monster_attack(team,monster):
     events = []
