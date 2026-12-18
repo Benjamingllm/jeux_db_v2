@@ -88,6 +88,14 @@ def load_plauyer(db,pseudo):
 
 
 def create_game_from_data(game_data,player,db):
+    team = load_team(game_data,player,db)
+    game = Game(player, team, game_data["score"])
+    load_enemies(game, game_data, db)
+    game.inventory = create_from_id(db,game_data["inventory"],Item)
+    player.inventory = game.inventory
+    return game
+
+def load_team(game_data,player,db):
     team = []
     for char_data in game_data["team"]:
         char = create_from_id(db, [char_data["_id"]], Character)[0]
@@ -95,16 +103,12 @@ def create_game_from_data(game_data,player,db):
         char.inventory = create_from_id(db, char_data["inventory"], Item)
         char.load_inventory_stat()
         team.append(char)
-    game = Game(player, team, game_data["score"])
+    return team
     
-    game.enemies = create_from_id(db,[game_data["alive_enemies"][0]["_id"]],Monster)
+def load_enemies(game, game_data, db):
+    game.enemies = create_from_id(db,[enemy_data["_id"] for enemy_data in game_data["alive_enemies"]],Monster)
     for i,enemy in enumerate(game.enemies):
         enemy.load_hp_stat(game_data["alive_enemies"][i]["hp"])
-    game.inventory = create_from_id(db,game_data["inventory"],Item)
-    player.inventory = game.inventory
-    return game
-
-
 
 
 def create_from_id(db,id,cls):
