@@ -4,7 +4,7 @@ import time
 
 from config import ITEM_COLLECTION
 from db_interaction import get_player, get_specific_item, get_user_password, get_user_from_db
-from models import Character, Game, Item, Player
+from models import Character, Game, Item, Monster, Player
 
 term = Terminal()
 def wait(seconds,hotkey):
@@ -93,7 +93,7 @@ def create_game_from_data(game_data,player,db):
     for id,char in enumerate(team) :
         char.inventory = create_items_from_id(db,game_data["inventory"])
     game = Game(player, team, game_data["score"])
-    game.enemy = Character.create_from_dict(game_data["enemy"])
+    game.enemy =create_mob_from_id(db,game_data["enemy"]["_id"])
     game.inventory = create_items_from_id(db,game_data["inventory"])
     player.inventory = game.inventory
     return game
@@ -107,3 +107,10 @@ def create_items_from_id(db,item_ids):
         if item_data:
             items.append(item_data)
     return [Item.create_from_dict(item_data) for item_data in items]
+
+
+def create_mob_from_id(db,mob_id):
+    mob_data = get_specific_item(db,mob_id)
+    if mob_data:
+        return Monster.create_from_dict(mob_data)
+    return None

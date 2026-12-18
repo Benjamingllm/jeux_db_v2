@@ -10,8 +10,7 @@ def close_database(db):
     db.client.close()
 
 def get_database_items(db,collection):
-    return list(db[collection].find({}))
-    
+    return list(db[collection].find())    
 
 
 
@@ -58,7 +57,7 @@ def save_game_state(player,game, db):
         "player": player.name,
         "score": game.score,
         "inventory": [item.id for item in player.inventory],
-        "enemy": vars(game.enemy).copy(),
+        "enemy": game.enemy.to_dict(),
         "team": [character.to_dict() for character in game.team]
 
     }

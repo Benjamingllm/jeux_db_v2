@@ -33,18 +33,25 @@ class Mob:
 
 
 class Monster(Mob):
-    def __init__(self, name, hp, base_atk, defense,drop_level):
+    def __init__(self, name, hp, base_atk, defense,drop_level, _id):
         super().__init__(name, hp, base_atk, defense)
         self.rarity_dict = RARITY_WEIGHTS_BY_LEVEL[drop_level]
+        self._id = _id
 
     def __str__(self):
         return super().__str__()
 
     @classmethod
     def create_from_dict(cls, data):
-        return super().create_from_dict(data,drop_level =data["niveau"])
-        
+        return super().create_from_dict(data,drop_level =data["niveau"],_id = data["_id"])
 
+
+    def to_dict(self):
+        data = {
+            "_id": self._id,
+            "hp": self.hp,
+        }
+        return data
 
 
 
@@ -53,6 +60,15 @@ class Character(Mob):
     def __init__(self, name, hp, base_atk, base_defense):
         super().__init__(name, hp, base_atk, base_defense)
         self.inventory = []
+
+
+    def load_inventory_stat(self):
+        self.atk = self.base_atk + sum(item.atk for item in self.inventory)
+        self.defense = self.base_defense + sum(item.defense for item in self.inventory)
+
+
+    def load_hp_stat(self,hp):
+        self.hp = hp
 
     def __str__(self):
         return super().__str__() 
@@ -192,19 +208,6 @@ class Game:
         self.enemy = None
         self.score = score
 
-
-"""i1 = Item("1","armure","legendaire",10,10)
-i2 = Item("2","armure","legendaire",10,10)
-o1 = Player(10,"player",[])
-o2 = Character("char",10,10,10)
-
-o1.add_item(i1)
-o2.add_item(i2)
-inv_view = InventoryView("test",o1,o2)
-inv_view.switch_item(i1)
-print(o1.inventory[0].name)
-print(o2.inventory[0].name)
-"""
 
 
 
