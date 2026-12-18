@@ -13,30 +13,28 @@ from menu import open_inv_menu
 def game_loop(game,items,monsters,db):
     team = game.team
     player = game.player
-    score = game.score
     GAME_MENU_OPTIONS = [
         ("Inventaire", lambda: open_inv_menu(team, player)),
         ("Continuer", lambda: None),
         ("Sauvegarder", lambda: save_game_state(player, game, db)),
     ]
-    alive_monsters = []
     options = [texte for texte, _ in GAME_MENU_OPTIONS]
     hotkeys = {"m": lambda: GAME_MENU_OPTIONS[get_valid_choice(options)][1]() }
     while is_team_alive(team):
-        alive_monsters.append(pick_new_monster(monsters))
-        game.enemy = get_monster_choice(alive_monsters)
+        game.enemies.append(pick_new_monster(monsters))
+        enemy = get_monster_choice(game.enemies)
 
-        while not game.enemy.is_dead() and is_team_alive(team) :
+        while not enemy.is_dead() and is_team_alive(team) :
            
-            events = monster_attack(team,game.enemy)
-            events += team_attack(team,game.enemy,items,player)
+            events = monster_attack(team,enemy)
+            events += team_attack(team,enemy,items,player)
             game.score+=1
-            display_fight_info(alive_team(team),game.enemy,events,is_team_alive(team),game.score)
+            display_fight_info(alive_team(team),enemy,events,is_team_alive(team),game.score)
             wait(ROUND_TIME_GAP,hotkeys)
-            if can_monster_spawn(alive_monsters,game.score):
-                alive_monsters.append(pick_new_monster(monsters))
-                game.enemy = get_monster_choice(alive_monsters)
-        alive_monsters.remove(game.enemy)
+            if can_monster_spawn(game.enemies,game.score):
+                game.enemies.append(pick_new_monster(monsters))
+                enemy = get_monster_choice(game.enemies)
+        game.enemies.remove(enemy)
 
 
 def get_monster_choice(alive_monsters):

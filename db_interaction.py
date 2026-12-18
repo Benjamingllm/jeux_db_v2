@@ -57,7 +57,7 @@ def save_game_state(player,game, db):
         "player": player.name,
         "score": game.score,
         "inventory": [item.id for item in player.inventory],
-        "enemy": game.enemy.to_dict(),
+        "alive_enemies": [enemy.to_dict() for enemy in game.enemies],
         "team": [character.to_dict() for character in game.team]
 
     }
@@ -71,5 +71,5 @@ def load_player_games(db, pseudo):
 def load_game_state(db, game_id):
     return db["game_state"].find_one({"_id": game_id}, {"_id": 0})
 
-def get_specific_item(db,id):
-    return db["items"].find_one({"_id": id})
+def get_specific_item(db,id,collection):
+    return db[collection].find_one({"_id": id})

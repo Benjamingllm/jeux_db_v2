@@ -24,7 +24,6 @@ def wait(seconds,hotkey):
 def clear_screen():
     print("\033[H\033[2J\033[3J")
 
-
 def format_names(objects):
     return [object.name for object in objects] or ["(vide)"]
 
@@ -89,28 +88,30 @@ def load_plauyer(db,pseudo):
 
 
 def create_game_from_data(game_data,player,db):
-    team = [Character.create_from_dict(character) for character in game_data["team"]]
-    for id,char in enumerate(team) :
-        char.inventory = create_items_from_id(db,game_data["inventory"])
+    team = []
+    for char_data in game_data["team"]:
+        char = create_from_id(db, [char_data["_id"]], Character)[0]
+        char.load_hp_stat(char_data["hp"])
+        char.inventory = create_from_id(db, char_data["inventory"], Item)
+        char.load_inventory_stat()
+        team.append(char)
     game = Game(player, team, game_data["score"])
-    game.enemy =create_mob_from_id(db,game_data["enemy"]["_id"])
-    game.inventory = create_items_from_id(db,game_data["inventory"])
+    
+    game.enemies = create_from_id(db,[game_data["alive_enemies"][0]["_id"]],Monster)
+    for i,enemy in enumerate(game.enemies):
+        enemy.load_hp_stat(game_data["alive_enemies"][i]["hp"])
+    game.inventory = create_from_id(db,game_data["inventory"],Item)
     player.inventory = game.inventory
     return game
 
-def create_items_from_id(db,item_ids):
+
+
+
+def create_from_id(db,id,cls):
+    collection_name = cls.__name__.lower() + "s"
     items = []
-    for item_id in item_ids:
-        item_data = get_specific_item(db,item_id)
-        print(item_data)
-
-        if item_data:
-            items.append(item_data)
-    return [Item.create_from_dict(item_data) for item_data in items]
-
-
-def create_mob_from_id(db,mob_id):
-    mob_data = get_specific_item(db,mob_id)
-    if mob_data:
-        return Monster.create_from_dict(mob_data)
-    return None
+    for item_id in id:
+        data = get_specific_item(db,item_id,collection_name)
+        if data:
+            items.append(cls.create_from_dict(data))
+    return items if items else []
