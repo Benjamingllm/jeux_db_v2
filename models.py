@@ -25,7 +25,6 @@ class Mob:
 
     @classmethod
     def create_from_dict(cls,data,**extra):
-        print(data)
         return cls(data["name"],data["hp"],data["atk"], data["defense"],**extra)
 
     def __str__(self):
@@ -65,7 +64,7 @@ class Character(Mob):
 
     def to_dict(self):
         data = vars(self).copy()
-        data["inventory"] = [item.to_dict() for item in data["inventory"]]
+        data["inventory"] = [item.id for item in data["inventory"]]
         return data
 
     def remove_item(self,item):
@@ -131,22 +130,22 @@ class Drop(Event):
     def __str__(self):
         return f"{self.item.name} a été dropé par {self.source.name} il a été ajouté a l'inventaire"
 class Item:
-    def __init__(self,name,type,rarity,atk,defense):
+    def __init__(self,name,type,rarity,atk,defense,_id):
         self.name = name
         self.rarity = rarity
         self.atk = atk
         self.defense = defense
         self.type = type
+        self.id = _id
 
-    def to_dict(self):
-        return vars(self).copy()
+    
     
     def __eq__(self, value):
         return isinstance(value, Item) and  self.name == value.name
 
     @classmethod
     def create_from_dict(cls,data):
-        return cls(data["name"],data["type"],data["rarity"],data["atk"],data["defense"])
+        return cls(data["name"],data["type"],data["rarity"],data["atk"],data["defense"],data["_id"])
 
 class  InventoryView:
     def __init__(self, title,owner,target):

@@ -151,5 +151,7 @@ def build_inventory_action(action):
 
 
 
+
+
 ### Messages et message d'input ####
 

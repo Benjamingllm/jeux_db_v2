@@ -20,12 +20,12 @@ def load_games_menu(db,player):
     games = load_player_games(db,player.name)
     #met en forme les parties pour l'affichage
     options = [ str(game["_id"]) for game in games]
-    print(options)
+
     #recupere un choix valide de partie
     choice = get_valid_choice(options)
     #charger la partie selectionnée
     game_data = load_game_state(db, games[choice]["_id"])
-    return create_game_from_data(game_data,player)
+    return create_game_from_data(game_data,player,db)
     
     
 
