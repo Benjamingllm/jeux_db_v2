@@ -2,8 +2,9 @@
 from blessed import Terminal
 import time
 
-from db_interaction import get_player, get_user_password, get_user_from_db
-from models import Character, Game, Item, Player
+from config import ITEM_COLLECTION
+from db_interaction import get_player, get_specific_item, get_user_password, get_user_from_db
+from models import Character, Game, Item, Monster, Player
 
 term = Terminal()
 def wait(seconds,hotkey):
@@ -86,12 +87,30 @@ def load_plauyer(db,pseudo):
     return player
 
 
-def create_game_from_data(game_data,player):
+
+def create_game_from_data(game_data,player,db):
     team = [Character.create_from_dict(character) for character in game_data["team"]]
     for id,char in enumerate(team) :
-        char.inventory = [Item.create_from_dict(item) for item in game_data["team"][id]["inventory"]]
+        char.inventory = create_items_from_id(db,game_data["inventory"])
     game = Game(player, team, game_data["score"])
-    game.enemy = Character.create_from_dict(game_data["enemy"])
-    game.inventory = [Item.create_from_dict(item) for item in game_data["inventory"]]
+    game.enemy =create_mob_from_id(db,game_data["enemy"]["_id"])
+    game.inventory = create_items_from_id(db,game_data["inventory"])
+    player.inventory = game.inventory
     return game
 
+def create_items_from_id(db,item_ids):
+    items = []
+    for item_id in item_ids:
+        item_data = get_specific_item(db,item_id)
+        print(item_data)
+
+        if item_data:
+            items.append(item_data)
+    return [Item.create_from_dict(item_data) for item_data in items]
+
+
+def create_mob_from_id(db,mob_id):
+    mob_data = get_specific_item(db,mob_id)
+    if mob_data:
+        return Monster.create_from_dict(mob_data)
+    return None
