@@ -1,16 +1,16 @@
 
-from django import db
 
 from config import RARITY_WEIGHTS_BY_LEVEL
 from db_interaction import load_player_games
 class Mob:
-    def __init__(self,name,hp,base_atk,defense):
+    def __init__(self,name,hp,base_atk,defense,_id):
         self.name = name
         self.hp = hp
         self.base_defense = defense
         self.defense = self.base_defense
         self.base_atk = base_atk
         self.atk = self.base_atk
+        self._id = _id
 
     def take_damage(self,amount):
         damages = max(1, amount - self.defense)
@@ -20,12 +20,14 @@ class Mob:
         return damages
 
 
+    def load_hp_stat(self,hp):
+            self.hp = hp
     def is_dead(self):
         return self.hp == 0
 
     @classmethod
     def create_from_dict(cls,data,**extra):
-        return cls(data["name"],data["hp"],data["atk"], data["defense"],**extra)
+        return cls(data["name"],data["hp"],data["atk"], data["defense"],_id = data["_id"],**extra)
 
     def __str__(self):
         return f"{self.name} : {self.hp} pv"
@@ -34,16 +36,15 @@ class Mob:
 
 class Monster(Mob):
     def __init__(self, name, hp, base_atk, defense,drop_level, _id):
-        super().__init__(name, hp, base_atk, defense)
+        super().__init__(name, hp, base_atk, defense,_id)
         self.rarity_dict = RARITY_WEIGHTS_BY_LEVEL[drop_level]
-        self._id = _id
 
     def __str__(self):
         return super().__str__()
 
     @classmethod
     def create_from_dict(cls, data):
-        return super().create_from_dict(data,drop_level =data["niveau"],_id = data["_id"])
+        return super().create_from_dict(data,drop_level=data["niveau"])
 
 
     def to_dict(self):
@@ -57,8 +58,8 @@ class Monster(Mob):
 
 
 class Character(Mob):
-    def __init__(self, name, hp, base_atk, base_defense):
-        super().__init__(name, hp, base_atk, base_defense)
+    def __init__(self, name, hp, base_atk, base_defense,_id):
+        super().__init__(name, hp, base_atk, base_defense,_id)
         self.inventory = []
 
 
@@ -67,8 +68,7 @@ class Character(Mob):
         self.defense = self.base_defense + sum(item.defense for item in self.inventory)
 
 
-    def load_hp_stat(self,hp):
-        self.hp = hp
+    
 
     def __str__(self):
         return super().__str__() 
@@ -79,8 +79,11 @@ class Character(Mob):
         self.inventory.append(item)
 
     def to_dict(self):
-        data = vars(self).copy()
-        data["inventory"] = [item.id for item in data["inventory"]]
+        data = {
+            "_id": self._id,
+            "hp": self.hp,
+            "inventory": [item.id for item in self.inventory],
+        }
         return data
 
     def remove_item(self,item):
@@ -205,7 +208,7 @@ class Game:
     def __init__(self,player,team,score= 0):
         self.player = player
         self.team = team
-        self.enemy = None
+        self.enemies = []
         self.score = score
 
 
